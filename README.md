@@ -53,28 +53,25 @@ This project implements a standalone ambient temperature and relative humidity m
 
 ### System Block Diagram
 
-```mermaid
-flowchart LR
-    DHT["DHT11 Sensor Module (3-pin)"] -- "Digital Signal (D2)" --> UNO["Arduino Uno (U1)"]
-    PWR["USB / Board Power (5V, 3.3V, GND)"] --> UNO
-    UNO -- "I2C SDA (A4) & SCL (A5) @ 0x27" --> LCD["16x2 I2C LCD (U3)"]
-    UNO -- "UART TX/RX @ 9600 baud" --> SER["USB Serial Monitor"]
-```
+<p align="center">
+  <img src="docs/images/architecture_roadmap.png" alt="System Architecture & Engineering Stack" width="100%" />
+</p>
+
 
 ### Firmware Execution Loop
 
-```mermaid
-flowchart TB
-    INIT["setup(): lcd.init(), lcd.backlight(), Serial.begin(9600), dht.begin()"] --> READ["Read h = dht.readHumidity() & t = dht.readTemperature()"]
-    READ --> SERIAL["Print 'Humidity:<h>%,Temp:<t> Celsius' to Serial"]
-    SERIAL --> ANIM["LCD Row 0: 'Sensing......' + Row 1 moving '*' (16 steps x 750 ms + 300 ms)"]
-    ANIM --> DISP["LCD Display: 'Temperature:<t>C' / 'Humidity::<h>%' (5000 ms)"]
-    DISP --> CHECK{"t > 20 ?"}
-    CHECK -- "Yes" --> HOT["LCD 'Observation:' / 'Hot Weather' (3000 ms)"]
-    CHECK -- "No" --> COLD["LCD 'Observation:' / 'Cold Weather' (3000 ms)"]
-    HOT --> READ
-    COLD --> READ
-```
+
+- setup(): lcd.init(), lcd.backlight(), Serial.begin(9600), dht.begin() → Read h = dht.readHumidity() & t = dht.readTemperature()
+- Read h = dht.readHumidity() & t = dht.readTemperature() → Print 'Humidity:<h>%,Temp:<t> Celsius' to Serial
+- Print 'Humidity:<h>%,Temp:<t> Celsius' to Serial → LCD Row 0: 'Sensing......' + Row 1 moving '*' (16 steps x 750 ms + 300 ms)
+- LCD Row 0: 'Sensing......' + Row 1 moving '*' (16 steps x 750 ms + 300 ms) → LCD Display: 'Temperature:<t>C' / 'Humidity::<h>%' (5000 ms)
+- LCD Display: 'Temperature:<t>C' / 'Humidity::<h>%' (5000 ms) → t > 20 ?
+- t > 20 ? -- "Yes" → LCD 'Observation:' / 'Hot Weather' (3000 ms)
+- t > 20 ? -- "No" → LCD 'Observation:' / 'Cold Weather' (3000 ms)
+- LCD 'Observation:' / 'Hot Weather' (3000 ms) → Read h = dht.readHumidity() & t = dht.readTemperature()
+- LCD 'Observation:' / 'Cold Weather' (3000 ms) → Read h = dht.readHumidity() & t = dht.readTemperature()
+
+
 
 ---
 
